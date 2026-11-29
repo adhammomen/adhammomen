@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Cas;src:url(fonts/libre-caslon-display-latin-400-normal.woff2)}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:Arch;src:url(fonts/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+html,body{margin:0}</style><canvas id="c"></canvas><script type="module">
+import * as T from 'vendor/three.module.min.js';
+const q=new URLSearchParams(location.search),mode=q.get('m'),W=+q.get('w')||880,H=+q.get('h')||300,light=q.get('light')==='1',S=+q.get('s')||2;
+await Promise.all(['64px Cas','64px Plex','500 64px Arch'].map(f=>document.fonts.load(f,'Work')));
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(S);r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
+const scene=new T.Scene();scene.background=new T.Color(light?'#e9e6de':'#050607');
+const st=new T.Scene();st.background=new T.Color(light?'#b9b6ae':'#030405');
+const pn=(w,h,col,k,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(col).multiplyScalar(k),side:2}));m.position.set(...p);m.lookAt(0,0,0);st.add(m)};
+pn(3,18,'#fff',10,[-11,3,4]);pn(1,14,'#dfe9ff',13,[9,3,4]);pn(22,1.6,'#fff',8,[0,10,2.5]);pn(14,.8,'#ffb43a',7,[4,-8,3]);pn(26,10,'#8fa2c8',light?.6:.5,[0,11,-1]);pn(8,12,'#7385ad',.5,[12,0,-2]);pn(2,9,'#7fa7ff',4,[11,-1,-5]);
+scene.environment=new T.PMREMGenerator(r).fromScene(st,.01).texture;
+const cam=new T.PerspectiveCamera(26,W/H,.1,100);
+const rr=(w,h,k)=>{const s=new T.Shape(),a=-w/2,b=-h/2;s.moveTo(a+k,b);s.lineTo(-a-k,b);s.quadraticCurveTo(-a,b,-a,b+k);s.lineTo(-a,-b-k);s.quadraticCurveTo(-a,-b,-a-k,-b);s.lineTo(a+k,-b);s.quadraticCurveTo(a,-b,a,-b-k);s.lineTo(a,b+k);s.quadraticCurveTo(a,b,a+k,b);return s};
+const dark=new T.MeshPhysicalMaterial({color:light?'#171a20':'#0b0c12',roughness:.09,metalness:.25,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:light?.9:1.5,iridescence:.5,iridescenceIOR:1.4});
+const amber=new T.MeshPhysicalMaterial({color:light?'#d98a00':'#e8a414',roughness:.2,clearcoat:light?.4:1,clearcoatRoughness:.1,emissive:'#c07600',emissiveIntensity:light?.25:.5,envMapIntensity:light?.35:.9});
+const clear=new T.MeshPhysicalMaterial({color:'#fff',transmission:1,thickness:1.1,ior:1.5,roughness:.02,clearcoat:1,dispersion:6,envMapIntensity:light?.8:1.3,attenuationColor:new T.Color(light?'#b7c7d6':'#c9d8ee'),attenuationDistance:5});
+const side=new T.MeshPhysicalMaterial({color:light?'#59627a':'#aab4d6',roughness:.22,metalness:.1,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:light?.75:.9,emissive:'#39415e',emissiveIntensity:light?.12:.42});
+const amberS=new T.MeshPhysicalMaterial({color:'#f0b24a',roughness:.2,clearcoat:1,emissive:'#8a5200',emissiveIntensity:light?.25:.5,envMapIntensity:light?.5:.9});
+const slab=(w,h,d,mat)=>{const g=new T.ExtrudeGeometry(rr(w,h,.05),{depth:d,bevelEnabled:true,bevelSize:.028,bevelThickness:.04,bevelSegments:6,curveSegments:10});g.center();return new T.Mesh(g,mat===clear?clear:[mat,mat===amber?amberS:side])};
+// u = 300 texture px tall; the word sits on a baseline at 226
+const ink=(s,h,col,font)=>{const k=document.createElement('canvas'),x=k.getContext('2d');x.font=font;const m=x.measureText(s),l=m.actualBoundingBoxLeft,w=Math.ceil(l+m.actualBoundingBoxRight)+24;k.width=w;k.height=300;x.font=font;x.fillStyle=col;const cap=x.measureText('H').actualBoundingBoxAscent;x.fillText(s,12+l,150+cap/2);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;const p=new T.Mesh(new T.PlaneGeometry(h*w/300,h),new T.MeshBasicMaterial({map:t,alphaTest:.42,toneMapped:false}));p.userData.w=h*w/300;return p};
+const rod=(rad,len=9,o={})=>{const m=clear.clone();Object.assign(m,{thickness:.7,ior:1.3,dispersion:2.2,attenuationDistance:24,roughness:.01},o);return new T.Mesh(new T.CylinderGeometry(rad,rad,len,128),m)};
+const word=(s,h,col,font,sp='0px',solid)=>{const k=document.createElement('canvas'),x=k.getContext('2d');x.font=font;x.letterSpacing=sp;const w=Math.ceil(x.measureText(s).width)+40;k.width=w;k.height=300;x.font=font;x.letterSpacing=sp;if(solid){x.fillStyle=solid;x.fillRect(0,0,w,300)}x.fillStyle=col;x.fillText(s,20,226);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;const p=new T.Mesh(new T.PlaneGeometry(h*w/300,h),new T.MeshBasicMaterial({map:t,transparent:!solid,toneMapped:false}));p.userData.w=h*w/300;return p};
+const ph=W<600;const fg=light?'#14171a':'#f4f1ea',on='#f4f1ea';let upd=()=>{};const P=Math.PI*2;
+if(mode==='tower'){ // the A read as a list: five floors, shortest word on top
+  const L=['Blog','Work','Design','Website','LinkedIn'],D=['what went wrong, and why','projects, each with its test','graphic and 3D','adhammomen.com','say hello'],wd=[1.75,2.4,3.05,3.7,4.35],gap=.84;cam.fov=22;cam.position.set(0,.55,ph?13.2:12.2);cam.lookAt(0,0,0);
+  const g=L.map((s,i)=>{const o=new T.Group(),am=i===3,y=(2-i)*gap;o.add(slab(wd[i],.58,.7,am?amber:dark));const t=word(s,.56,am?'#1a1204':on,'500 210px Arch');t.position.set(-wd[i]/2+t.userData.w/2+.1,-.03,.4);o.add(t);o.position.set(ph?0:1.75,y,0);scene.add(o);if(ph)return o;
+   const d=word(D[i],.3,light?'#4d5358':'#a8b1b9','150px Plex');d.position.set(-4.15+d.userData.w/2,y-.02,0);scene.add(d);const x0=-4.1+d.userData.w+.1,x1=1.75-wd[i]/2-.22,l=new T.Mesh(new T.PlaneGeometry(x1-x0,.012),new T.MeshBasicMaterial({color:am?(light?'#b86f00':'#ffb43a'):(light?'#c4c0b5':'#2b343c'),toneMapped:false}));l.position.set((x0+x1)/2,y-.02,0);scene.add(l);return o});
+  upd=t=>g.forEach((o,i)=>{o.rotation.y=-.2+.06*Math.sin(t*P+i*1.1);o.rotation.x=.06+.02*Math.sin(t*P+i*.8)});
+}
+if(mode==='keys'){ // five separate pieces, each turned its own way
+  const L=['Website','Work','Blog','Design','LinkedIn'],wd=[2.35,1.7,1.6,2.1,2.45],gap=.3,tot=wd.reduce((a,b)=>a+b)+gap*4;let x=-tot/2;cam.fov=11;cam.position.set(0,2.6,11.2);cam.lookAt(0,0,0);
+  const g=L.map((s,i)=>{const o=new T.Group(),am=i===1;o.add(slab(wd[i],.74,.7,am?amber:dark));const t=word(s,.66,am?'#1a1204':on,'500 200px Arch');t.position.set(0,-.03,.41);o.add(t);o.position.x=x+wd[i]/2;x+=wd[i]+gap;scene.add(o);return o});
+  const R=[.09,-.06,.11,-.08,.05];upd=t=>g.forEach((o,i)=>{o.rotation.set(.02+.03*Math.sin(t*P+i*1.3),R[i]+.05*Math.sin(t*P+i),0);o.position.y=.06*Math.sin(t*P+i*1.25)});
+}
+if(mode==='rod'){ // one line of big type and a glass bar passing over it
+  const L=['Website','Work','Blog','Design','LinkedIn'];cam.fov=14;const bgc=light?'#e9e6de':'#050607',hs=1.25,G=.06,ws=L.map((s,i)=>word(s,hs,i===1?(light?'#b86f00':'#ffb43a'):fg,'200px Cas','-2px',bgc));const tot=ws.reduce((a,p)=>a+p.userData.w,0);let x=-(tot+G*4)/2;ws.forEach(p=>{p.position.set(x+p.userData.w/2,0,-.9);x+=p.userData.w+G;scene.add(p)});
+  for(let k=-60;k<=60;k++){const l=new T.Mesh(new T.PlaneGeometry(.008,9),new T.MeshBasicMaterial({color:light?'#d3cfc4':'#1b222a',toneMapped:false}));l.position.set(k*.42,0,-1);scene.add(l)}
+  cam.position.z=(tot+.9)/(2*Math.tan(7*Math.PI/180)*W/H);
+  const mk=(w,mat)=>{const g=new T.CylinderGeometry(w,w,5,96);return new T.Mesh(g,mat)};
+  clear.thickness=.75;clear.ior=1.32;clear.dispersion=2.2;clear.attenuationDistance=20;const bar=mk(.62,clear);scene.add(bar);upd=t=>{bar.position.set(-Math.cos(t*P)*(tot/2+.1),0,.1);bar.rotation.set(0,0,-.32)};
+}
+if(mode==='index'){ // a page of contents: large type, one floor of the A beside each line
+  const L=['Website','Work','Blog','Design','LinkedIn'],D=['adhammomen.com','projects, each with its test','what went wrong, and why','graphic and 3D','say hello'];cam.fov=18;cam.position.set(0,0,14.6);cam.lookAt(0,0,0);const wd=[.75,1.15,1.6,2.1,2.6],vis=2*14.6*Math.tan(9*Math.PI/180),vw=vis*W/H,row=vis/5.3;
+  const g=L.map((s,i)=>{const y=(2-i)*row,o=new T.Group();o.add(slab(wd[i],row*.46,.6,i===3?amber:dark));o.position.set(vw/2-1.9,y,0);scene.add(o);const t=word(s,row*1.06,fg,'200px Cas','-2px');t.position.set(-vw/2+.28+t.userData.w/2,y+.02,0);scene.add(t);if(ph)return (o.position.x=vw/2-.95,o.scale.setScalar(.52),o);const d=word(D[i],row*.36,light?'#5f656a':'#97a1aa','150px Plex');d.position.set(-vw/2+3.55+d.userData.w/2,y-row*.085,0);scene.add(d);
+   if(i){const l=new T.Mesh(new T.PlaneGeometry(vw-.6,.006),new T.MeshBasicMaterial({color:light?'#cfcbc1':'#20262c'}));l.position.set(0,y+row/2,-.4);scene.add(l)}return o});
+  upd=t=>g.forEach((o,i)=>{o.rotation.set(.1+.03*Math.sin(t*P+i),-.45+.16*Math.sin(t*P+i*.9),0)});
+}
+
+if(mode==='pieces2'){ // the loose pieces, and the glass bar travelling over all of them
+  const L=['Website','Work','Blog','Design','LinkedIn'],wd=[2.3,1.75,1.7,2.1,2.5],gap=.34,tot=wd.reduce((a,b)=>a+b)+gap*4;let x=-tot/2;cam.fov=11;cam.position.set(0,2.6,14.1);cam.lookAt(0,0,0);const R=[.1,-.07,.12,-.09,.05],X=[.03,-.02,.04,.01,-.02];
+  L.forEach((s,i)=>{const o=new T.Group(),am=i===1;o.add(slab(wd[i],.78,.7,am?amber:dark));const t=ink(s,.72,am?'#1a1204':on,'500 190px Arch');t.position.set(0,0,.405);o.add(t);o.position.x=x+wd[i]/2;x+=wd[i]+gap;o.rotation.set(X[i],R[i],0);scene.add(o)});
+  const b=rod(.42);scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(tot/2+.7),0,1.1);b.rotation.z=-.32};
+}
+if(mode==='tower2'){ // five floors, words centred on them, a note on each side, the bar passing through
+  const L=['Blog','Work','Design','Website','LinkedIn'],A=['what went wrong, and why','each project with its test','graphic and 3D','the whole story','say hello'],B=['adhammomen.com/blog','21 repositories','opening soon','adhammomen.com','in/adhammomen'],wd=[1.85,2.4,2.95,3.5,4.05],gap=.86;cam.fov=22;cam.position.set(0,.5,ph?12.9:12.4);cam.lookAt(0,-.05,0);
+  const vw=2*cam.position.z*Math.tan(11*Math.PI/180)*W/H,E=vw/2-.42;
+  L.forEach((s,i)=>{const o=new T.Group(),am=i===3,y=(2-i)*gap;o.add(slab(wd[i],.6,.7,am?amber:dark));const t=ink(s,.6,am?'#1a1204':on,'500 200px Arch');t.position.set(0,0,.4);o.add(t);o.position.y=y;scene.add(o);if(ph)return;
+   const note=(str,side,c)=>{const d=ink(str,.3,c,'400 150px Plex');d.material.alphaTest=.25;d.position.set(side*(E-d.userData.w/2),y,0);scene.add(d);const x0=E-d.userData.w-.12,x1=wd[i]/2+.24,l=new T.Mesh(new T.PlaneGeometry(x0-x1,.012),new T.MeshBasicMaterial({color:am?(light?'#b86f00':'#ffb43a'):(light?'#c4c0b5':'#2b343c'),toneMapped:false}));l.position.set(side*(x0+x1)/2,y,0);scene.add(l)};
+   note(A[i],-1,light?'#4d5358':'#a8b1b9');note(B[i],1,light?'#4d5358':'#a8b1b9')});
+  const b=rod(.34,14);if(!ph)scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(ph?2.9:5.2),0,1.1);b.rotation.z=-.3};
+}
+// ---- project cards: every cube is one measured thing
+const cubes=(n,cols,size,step,hot,ox,oy,wave=.05)=>{const g=new T.BoxGeometry(size,size,size),m1=dark.clone(),m2=amber.clone();m1.color.set(light?'#4a5260':'#333b4c');m1.emissive=new T.Color('#1f2736');m1.emissiveIntensity=light?.05:.55;m1.envMapIntensity=.5;m1.clearcoat=.3;m1.roughness=.35;m2.clearcoat=0;m2.envMapIntensity=.25;m2.roughness=.5;m2.emissiveIntensity=light?.5:.65;m2.color.set('#e09a12');const list=[];const A=new T.InstancedMesh(g,m1,n),B=new T.InstancedMesh(g,m2,n);let a=0,b=0;for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols),rows=Math.ceil(n/cols);list.push([ox+(c-(cols-1)/2)*step,oy+((rows-1)/2-r)*step,hot(i),i])}
+  const d=new T.Object3D();scene.add(A,B);return t=>{a=b=0;for(const[x,y,h,i]of list){d.position.set(x,y,(h?.16:0)+wave*Math.sin(t*P+x*1.1+y*.7));d.rotation.set(.28,-.42+(h?.14*Math.sin(t*P+i):0),0);d.updateMatrix();h?B.setMatrixAt(b++,d.matrix):A.setMatrixAt(a++,d.matrix)}A.count=a;B.count=b;A.instanceMatrix.needsUpdate=B.instanceMatrix.needsUpdate=true}};
+const CARD={eidolon:['Eidolon','Rewind a program, ask it why, and see what would have happened instead'],exitlie:['exitlie','25 of 55 programs claimed success after losing their output'],bm25:['bm25-diff','Same name, two libraries: a different first result on 39 of 64 searches'],judge:['judgecheck','Can an AI judge be trusted? 1,011 tests, no internet needed'],normgap:['normgap','You read both as card numbers. The detector reads one.'],sanad:['sanad','Symptoms in Egyptian Arabic, a clear summary for the doctor'],takeout:['takeout-lens','Years of your Google data, opened on your own computer']};
+if(CARD[mode]){const[name,line]=CARD[mode];cam.fov=16;cam.position.set(0,0,14);cam.lookAt(0,0,0);const vh=2*14*Math.tan(8*Math.PI/180),vw=vh*W/H;
+  const put=(str,x,y,h,c,f)=>{const p=ink(str,h,c,f);p.material.alphaTest=0;p.material.transparent=true;p.position.set(x+p.userData.w/2,y,.2);scene.add(p);return p};
+  const px=vh/H,LX=-vw/2+30*px;put(name,LX,-vh/2+84*px,66*px,fg,'200px Cas');
+  const words=line.split(' ');const mx=document.createElement('canvas').getContext('2d');mx.font='400 150px Plex';let ln=[''];for(const w of words){const test=(ln[ln.length-1]+' '+w).trim();if(mx.measureText(test).width/300*30*px>vw-60*px)ln.push(w);else ln[ln.length-1]=test}ln.slice(0,2).forEach((l,i)=>put(l,LX,-vh/2+(42-i*19)*px,30*px,light?'#4d5358':'#a8b1b9','400 150px Plex'));
+  const cy=.5;
+  if(mode==='eidolon'){ // a chain of moments: it plays forward, rewinds to one, and takes the other road
+    const N=9,F=4,st=.43,x0=-(N-1)*st/2,y0=cy-.2,at=(i,b)=>b?[x0+(F+i)*st+.06*i,y0+.2+.2*i,-.05*i]:[x0+i*st,y0,0];
+    const mk=(mat,op)=>{const g=slab(.29,.29,.29,mat);if(op<1){g.material=g.material.map(m=>{const c=m.clone();c.transparent=true;c.opacity=op;return c})}scene.add(g);return g};
+    const A=[],B=[];for(let i=0;i<N;i++){const o=mk(dark,1);o.position.set(...at(i));A.push(o)}for(let i=1;i<5;i++){const o=mk(dark,1);o.position.set(...at(i,1));B.push(o)}
+    const h=slab(.33,.33,.33,amber);scene.add(h);const sm=x=>x*x*(3-2*x);
+    const path=t=>{if(t<.36)return at(sm(t/.36)*(N-1));if(t<.42)return at(N-1);if(t<.62)return at(N-1-sm((t-.42)/.2)*(N-1-F));if(t<.68)return at(F);if(t<.88){const k=sm((t-.68)/.2)*4;return k<.001?at(F):(([x,y,z])=>[x,k<1?y0+(y-y0)*k:y,z])(at(k,1))}return at(4,1)};
+    upd=t=>{[...A,...B].forEach((o,i)=>o.rotation.set(.24,-.42+.03*Math.sin(t*P+i*.6),0));h.position.set(...path(t));h.position.z+=.05;h.rotation.set(.24,-.42,0);const v=t>.66&&t<.985?1:t<.6?0:t<.66?(t-.6)/.06:(1-t)/.015;B.forEach((o,i)=>{const q=Math.max(0.001,Math.min(1,v*4-i));o.scale.setScalar(q)})};
+  }
+  if(mode==='exitlie')upd=cubes(55,11,.215,.335,i=>[1,4,5,9,12,13,16,18,20,23,24,27,30,31,33,36,37,40,42,43,46,48,49,52,54].includes(i),0,cy);
+  if(mode==='bm25')upd=cubes(64,16,.17,.25,i=>(i*23)%64<39,0,cy);
+  if(mode==='judge')upd=cubes(1011,50,.056,.083,i=>i%50<Math.floor(i/50)*.5+4&&i%50>=Math.floor(i/50)*.5+3,0,cy,.03);
+  if(mode==='normgap'){const y0=[cy+.36,cy-.36],tx=['4111 1111 1111 1111','４１１１ 1111 1111 1111'];tx.forEach((s,i)=>{const o=new T.Group();o.add(slab(3.1,.5,.4,i?dark:amber));const w=ink(s,.44,i?on:'#1a1204',"500 170px 'IBM Plex Sans',Plex,'Yu Gothic','MS Gothic',sans-serif");w.position.z=.26;if(w.userData.w>2.85)w.scale.setScalar(2.85/w.userData.w);o.add(w);o.position.set(0,y0[i],0);scene.add(o);o.userData.i=i});const G=scene.children.filter(c=>c.userData.i!==undefined);upd=t=>G.forEach((o,i)=>o.rotation.set(.1+.03*Math.sin(t*P+i),-.16+.1*Math.sin(t*P+i*1.6),0))}
+  if(mode==='sanad'){const a=new T.Group();a.add(slab(2.5,.58,.4,dark));const w=ink('عندي صداع بقالي يومين',.52,on,"500 150px 'Segoe UI','Sakkal Majalla',Arial");w.position.z=.26;if(w.userData.w>2.25)w.scale.setScalar(2.25/w.userData.w);a.add(w);a.position.set(.45,cy+.38,0);const b=new T.Group();b.add(slab(2.1,.5,.4,amber));const v=ink('Headache, 2 days',.44,'#1a1204','500 160px Arch');if(v.userData.w>1.85)v.scale.setScalar(1.85/v.userData.w);v.position.z=.26;b.add(v);b.position.set(-.55,cy-.36,.1);scene.add(a,b);upd=t=>{a.rotation.set(.08,-.2+.1*Math.sin(t*P),0);b.rotation.set(.08,.14+.1*Math.sin(t*P+1.4),0)}}
+  if(mode==='takeout'){const a=slab(1.5,1.1,.7,dark),b=slab(.62,.42,.3,amber);b.position.z=.52;const g=new T.Group();g.add(a,b);for(let k=0;k<4;k++){const e=slab(.34,.12,.12,dark);e.position.set(-.45+.3*k,.36,.42);g.add(e)}g.position.y=cy;scene.add(g);upd=t=>{g.rotation.set(.16+.05*Math.sin(t*P),-.5+.28*Math.sin(t*P),0);b.position.z=.5+.12*Math.sin(t*P*2)}}
+}
+if(mode==='langs'){ // every language in the public code, on its own piece, with the number of repositories it appears in
+  const D=[['Python',18],['JavaScript',4],['Rust',3],['Shell',3],['HTML',3],['TypeScript',2],['CSS',2],['C',1],['Lua',1],['.eid','my own']];const cols=ph?2:5,rows=Math.ceil(D.length/cols);
+  cam.fov=11;const gx=2.34,gy=1.02,need=ph?5.3:12.4;cam.position.set(0,ph?2.2:1.9,need/(2*Math.tan(5.5*Math.PI/180)*W/H));cam.lookAt(0,0,0);const R=[.07,-.05,.09,-.06,.04,-.08,.06,-.04,.08,-.06];
+  D.forEach(([n,c],i)=>{const o=new T.Group(),am=n==='.eid';o.add(slab(2.06,.66,.6,am?amber:dark));const f=am?'#1a1204':on,t=ink(n,.52,f,'500 170px Arch'),k=ink(String(c),.4,am?'#4a3305':'#8f9cb8','400 130px Plex');t.position.set(-.9+t.userData.w/2,0,.355);k.position.set(.92-k.userData.w/2,0,.355);o.add(t,k);const col=i%cols,row=Math.floor(i/cols);o.position.set((col-(cols-1)/2)*gx,((rows-1)/2-row)*gy,0);o.rotation.set(.02,R[i],0);scene.add(o)});
+  const b=rod(.42,14);if(!ph)scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(need/2-.1),0,1.0);b.rotation.z=-.32};
+}
+cam.updateProjectionMatrix();window.frame=t=>{upd(t);r.render(scene,cam)};frame(0);window.ready=true;
+
+</script>
