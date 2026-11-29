@@ -93,6 +93,14 @@ if(mode==='langs'){ // every language in the public code, on its own piece, with
   D.forEach(([n,c],i)=>{const o=new T.Group(),am=n==='.eid';o.add(slab(2.06,.66,.6,am?amber:dark));const f=am?'#1a1204':on,t=ink(n,.52,f,'500 170px Arch'),k=ink(String(c),.4,am?'#4a3305':'#8f9cb8','400 130px Plex');t.position.set(-.9+t.userData.w/2,0,.355);k.position.set(.92-k.userData.w/2,0,.355);o.add(t,k);const col=i%cols,row=Math.floor(i/cols);o.position.set((col-(cols-1)/2)*gx,((rows-1)/2-row)*gy,0);o.rotation.set(.02,R[i],0);scene.add(o)});
   const b=rod(.42,14);if(!ph)scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(need/2-.1),0,1.0);b.rotation.z=-.32};
 }
+if(mode==='stack'){ // what each kind of work is built with: one shelf per discipline, every piece found in real code
+  const D=[['Interfaces',['React','Next.js','Tailwind','Radix','Motion','Three.js','WebGL']],['Systems',['Rust','WebAssembly','Postgres','Supabase','SQLite','Docker']],['Intelligence',['PyTorch','Transformers','ONNX','MCP','Anthropic','Presidio']],['Proof',['Playwright','pytest','Hypothesis','mypy','Vitest','axe']],['Languages',['Python','TypeScript','Rust','SQL','JavaScript','Shell','Lua','.eid']]];
+  cam.fov=9;const need=13.4;cam.position.set(0,1.6,need/(2*Math.tan(4.5*Math.PI/180)*W/H));cam.lookAt(0,0,0);const gy=1.06,X0=-need/2+.42,X1=need/2-.42,LW=2.3;
+  D.forEach(([cat,its],r)=>{const y=(D.length-1)/2*gy-r*gy,c=ink(cat,.68,fg,'200px Cas');c.material.alphaTest=0;c.material.transparent=true;c.position.set(X0+c.userData.w/2,y,0);scene.add(c);
+   const ts=its.map(n=>ink(n,.5,n==='.eid'?'#1a1204':on,'500 165px Arch')),pad=.34,gap=.14;let tot=ts.reduce((a,t)=>a+t.userData.w+pad,0)+gap*(its.length-1),room=X1-X0-LW,k=(room-gap*(its.length-1)-ts.reduce((a,t)=>a+t.userData.w,0))/its.length,x=X0+LW;
+   its.forEach((n,i)=>{const w=ts[i].userData.w+k,o=new T.Group(),am=n==='.eid'||(r===0&&n==='WebGL')||(r===1&&n==='Rust')||(r===2&&n==='MCP')||(r===3&&n==='Playwright');o.add(slab(w,.56,.5,n==='.eid'?amber:dark));ts[i].position.set(0,0,.305);o.add(ts[i]);o.position.set(x+w/2,y,0);x+=w+gap;o.rotation.set(.02,((i*37+r*53)%11-5)*.012,0);scene.add(o)})});
+  const b=rod(.46,16);scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(need/2+.1),0,1.0);b.rotation.z=-.32};
+}
 cam.updateProjectionMatrix();window.frame=t=>{upd(t);r.render(scene,cam)};frame(0);window.ready=true;
 
 </script>

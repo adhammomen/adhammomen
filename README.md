@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-<a href="https://adhammomen.com/work/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/langs-dark.webp"><source media="(prefers-color-scheme: light)" srcset="assets/langs-light.webp"><img src="assets/langs-light.webp" alt="Languages by number of public repositories: Python 18, JavaScript 4, Rust 3, Shell 3, HTML 3, TypeScript 2, CSS 2, C 1, Lua 1, and .eid, my own" width="100%" align="top"></picture></a>
+<a href="https://adhammomen.com/work/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.webp"><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.webp"><img src="assets/stack-light.webp" alt="What I build with. Interfaces: React, Next.js, Tailwind, Radix, Motion, Three.js, WebGL. Systems: Rust, WebAssembly, Postgres, Supabase, SQLite, Docker. Intelligence: PyTorch, Transformers, ONNX, MCP, Anthropic, Presidio. Proof: Playwright, pytest, Hypothesis, mypy, Vitest, axe. Languages: Python, TypeScript, Rust, SQL, JavaScript, Shell, Lua, and .eid, my own" width="100%" align="top"></picture></a>
 </p>
 
 <p align="center">
