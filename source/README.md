@@ -1,6 +1,6 @@
 # How this profile is made
 
-Every picture here is a 3D scene in `kit.html`, drawn frame by frame by `render.mjs` and saved as animated WebP. Each scene is rendered twice, for GitHub's dark and light themes, with a still version for anyone who has reduced motion turned on.
+Every picture here is a 3D scene in `kit.html`, drawn frame by frame by `render.mjs` and saved as animated WebP. Each scene is rendered twice, for GitHub's dark and light themes.
 
 The menu is one picture cut into five links. The bar of glass really bends what is behind it: it is a cylinder with a refractive index, not an effect painted on top.
 
