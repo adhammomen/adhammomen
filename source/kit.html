@@ -51,14 +51,14 @@ if(mode==='index'){ // a page of contents: large type, one floor of the A beside
 }
 
 if(mode==='pieces2'){ // the loose pieces, and the glass bar travelling over all of them
-  const L=['Website','Work','Blog','Design','LinkedIn'],wd=[2.3,1.75,1.7,2.1,2.5],gap=.34,tot=wd.reduce((a,b)=>a+b)+gap*4;let x=-tot/2;cam.fov=11;cam.position.set(0,2.6,14.1);cam.lookAt(0,0,0);const R=[.1,-.07,.12,-.09,.05],X=[.03,-.02,.04,.01,-.02];
+  const L=['Website','Work','Blog','LinkedIn'],wd=[2.7,2.1,2.05,2.95],gap=.44,tot=wd.reduce((a,b)=>a+b)+gap*4;let x=-tot/2;cam.fov=11;cam.position.set(0,2.6,14.1);cam.lookAt(0,0,0);const R=[.1,-.07,.12,.05],X=[.03,-.02,.04,-.02];
   L.forEach((s,i)=>{const o=new T.Group(),am=i===1;o.add(slab(wd[i],.78,.7,am?amber:dark));const t=ink(s,.72,am?'#1a1204':on,'500 190px Arch');t.position.set(0,0,.405);o.add(t);o.position.x=x+wd[i]/2;x+=wd[i]+gap;o.rotation.set(X[i],R[i],0);scene.add(o)});
   const b=rod(.42);scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(tot/2+.7),0,1.1);b.rotation.z=-.32};
 }
-if(mode==='tower2'){ // five floors, words centred on them, a note on each side, the bar passing through
-  const L=['Blog','Work','Design','Website','LinkedIn'],A=['what went wrong, and why','each project with its test','graphic and 3D','the whole story','say hello'],B=['adhammomen.com/blog','21 repositories','opening soon','adhammomen.com','in/adhammomen'],wd=[1.85,2.4,2.95,3.5,4.05],gap=.86;cam.fov=22;cam.position.set(0,.5,ph?12.9:12.4);cam.lookAt(0,-.05,0);
-  const vw=2*cam.position.z*Math.tan(11*Math.PI/180)*W/H,E=vw/2-.42;
-  L.forEach((s,i)=>{const o=new T.Group(),am=i===3,y=(2-i)*gap;o.add(slab(wd[i],.6,.7,am?amber:dark));const t=ink(s,.6,am?'#1a1204':on,'500 200px Arch');t.position.set(0,0,.4);o.add(t);o.position.y=y;scene.add(o);if(ph)return;
+if(mode==='tower2'){ // four floors, words centred on them, a note on each side, the bar passing through
+  const L=['Blog','Work','Website','LinkedIn'],A=['what went wrong, and why','each project with its test','the whole story','say hello'],B=['adhammomen.com/blog','adhammomen.com/work','adhammomen.com','in/adhammomen'],wd=[2.1,2.75,3.4,4.05],gap=.86,hf=Math.atan(Math.tan(11*Math.PI/180)*H/(ph?440:460));cam.fov=hf*360/Math.PI;cam.position.set(0,.5,ph?12.9:12.4);cam.lookAt(0,-.05,0);
+  const vw=2*cam.position.z*Math.tan(hf)*W/H,E=vw/2-.42;
+  L.forEach((s,i)=>{const o=new T.Group(),am=i===2,y=(1.5-i)*gap;o.add(slab(wd[i],.6,.7,am?amber:dark));const t=ink(s,.6,am?'#1a1204':on,'500 200px Arch');t.position.set(0,0,.4);o.add(t);o.position.y=y;scene.add(o);if(ph)return;
    const note=(str,side,c)=>{const d=ink(str,.3,c,'400 150px Plex');d.material.alphaTest=.25;d.position.set(side*(E-d.userData.w/2),y,0);scene.add(d);const x0=E-d.userData.w-.12,x1=wd[i]/2+.24,l=new T.Mesh(new T.PlaneGeometry(x0-x1,.012),new T.MeshBasicMaterial({color:am?(light?'#b86f00':'#ffb43a'):(light?'#c4c0b5':'#2b343c'),toneMapped:false}));l.position.set(side*(x0+x1)/2,y,0);scene.add(l)};
    note(A[i],-1,light?'#4d5358':'#a8b1b9');note(B[i],1,light?'#4d5358':'#a8b1b9')});
   const b=rod(.34,14);if(!ph)scene.add(b);upd=t=>{b.position.set(-Math.cos(t*P)*(ph?2.9:5.2),0,1.1);b.rotation.z=-.3};
