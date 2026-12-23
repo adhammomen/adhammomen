@@ -87,6 +87,28 @@ if(CARD[mode]){const[name,line]=CARD[mode];cam.fov=16;cam.position.set(0,0,14);c
   if(mode==='sanad'){const a=new T.Group();a.add(slab(2.5,.58,.4,dark));const w=ink('عندي صداع بقالي يومين',.52,on,"500 150px 'Segoe UI','Sakkal Majalla',Arial");w.position.z=.26;if(w.userData.w>2.25)w.scale.setScalar(2.25/w.userData.w);a.add(w);a.position.set(.45,cy+.38,0);const b=new T.Group();b.add(slab(2.1,.5,.4,amber));const v=ink('Headache, 2 days',.44,'#1a1204','500 160px Arch');if(v.userData.w>1.85)v.scale.setScalar(1.85/v.userData.w);v.position.z=.26;b.add(v);b.position.set(-.55,cy-.36,.1);scene.add(a,b);upd=t=>{a.rotation.set(.08,-.2+.1*Math.sin(t*P),0);b.rotation.set(.08,.14+.1*Math.sin(t*P+1.4),0)}}
   if(mode==='takeout'){const a=slab(1.5,1.1,.7,dark),b=slab(.62,.42,.3,amber);b.position.z=.52;const g=new T.Group();g.add(a,b);for(let k=0;k<4;k++){const e=slab(.34,.12,.12,dark);e.position.set(-.45+.3*k,.36,.42);g.add(e)}g.position.y=cy;scene.add(g);upd=t=>{g.rotation.set(.16+.05*Math.sin(t*P),-.5+.28*Math.sin(t*P),0);b.position.z=.5+.12*Math.sin(t*P*2)}}
 }
+// ---- fixes merged into other people's projects: small cards, the amber piece is the part that changed
+const FIX={phpspreadsheet:['PhpSpreadsheet','Counts working days correctly when a range starts and ends on a Sunday'],duplicati:['Duplicati','Warns about files and folders whose names are not valid UTF-8'],hive:['Hive CE','Writes the compacted box to disk before it replaces the old one'],sembast:['sembast','Writes the compacted database to disk before it replaces the old one'],synthea:['Synthea','Reads the value of as_needed, not only whether the key is there'],tanstack:['TanStack Virtual','Keeps observing an element that moves to another key'],fixhead:['Merged into other projects','']};
+if(FIX[mode]){const[name,line]=FIX[mode],hf=Math.atan(Math.tan(8*Math.PI/180)*H/270);cam.fov=hf*360/Math.PI;cam.position.set(0,0,14);cam.lookAt(0,0,0);const vh=2*14*Math.tan(hf),vw=vh*W/H,px=vh/H,LX=-vw/2+30*px;
+  const put=(str,x,y,h,c,f)=>{const p=ink(str,h,c,f);p.material.alphaTest=0;p.material.transparent=true;p.position.set(x+p.userData.w/2,y,.2);scene.add(p);return p};
+  if(mode==='fixhead')put(name,LX,0,66*px,fg,'200px Cas');else{
+  put(name,LX,vh/2-46*px,50*px,fg,'200px Cas');
+  const mx=document.createElement('canvas').getContext('2d');mx.font='400 150px Plex';let ln=[''];for(const w of line.split(' ')){const test=(ln[ln.length-1]+' '+w).trim();if(mx.measureText(test).width/300*30*px>vw-60*px)ln.push(w);else ln[ln.length-1]=test}ln.forEach((l,i)=>put(l,LX,vh/2-(86+i*19)*px,30*px,light?'#4d5358':'#a8b1b9','400 150px Plex'));
+  const g=new T.Group();g.position.set(vw/2-30*px-{phpspreadsheet:.9,duplicati:.68,hive:.7,sembast:.8,synthea:.77,tanstack:.54}[mode],vh/2-46*px,0);scene.add(g);const add=(w,h,d,m,x,y,z=0)=>{const o=slab(w,h,d,m);o.position.set(x,y,z);g.add(o);return o},sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},hold=(t,a,b,c,d)=>sm((t-a)/(b-a))-sm((t-c)/(d-c)),turn=(o,t,i=0)=>o.rotation.set(.22,-.36+.05*Math.sin(t*P+i*.7),0);
+  if(mode==='phpspreadsheet'){ // a week, and the Sunday that was miscounted
+    const D=[...Array(7)].map((_,i)=>add(.17,.17,.17,i===6?amber:dark,(i-3)*.265,0));upd=t=>D.forEach((o,i)=>{turn(o,t,i);if(i===6)o.position.y=.12*hold(t,.1,.35,.6,.85)})}
+  if(mode==='duplicati'){ // a folder of files, one with a name that cannot be read
+    const D=[...Array(8)].map((_,i)=>add(.24,.3,.08,i===5?amber:dark,(i%4-1.5)*.36,(i<4?.21:-.21)));upd=t=>D.forEach((o,i)=>{turn(o,t,i);if(i===5)o.position.z=.45*hold(t,.1,.35,.6,.85)})}
+  if(mode==='hive'){ // the new copy is down before the old one goes
+    const a=add(.52,.46,.3,dark,-.42,0),b=add(.52,.46,.3,amber,.42,0);upd=t=>{turn(a,t);turn(b,t,1);b.position.y=.16*(1-hold(t,.05,.3,.75,.98));a.scale.setScalar(1-.45*hold(t,.38,.55,.75,.98))}}
+  if(mode==='sembast'){ // the same order of work, for one file of records
+    const D=[0,1,2].map(i=>add(.7,.12,.3,dark,-.44,(1-i)*.2)),E=[0,1].map(i=>add(.7,.12,.3,amber,.44,(.5-i)*.2));upd=t=>{D.forEach((o,i)=>{turn(o,t,i*.3);o.scale.setScalar(1-.4*hold(t,.45+i*.04,.58+i*.04,.76,.96))});E.forEach((o,i)=>{turn(o,t,1+i*.3);o.position.y=(.5-i)*.2+.2*(1-hold(t,.04+(1-i)*.1,.24+(1-i)*.1,.78,.98))})}}
+  if(mode==='synthea'){ // a key, and the value beside it
+    const a=add(.92,.3,.26,dark,-.3,0),b=add(.38,.3,.26,amber,.56,0);upd=t=>{turn(a,t);turn(b,t);b.rotation.x=.22+Math.PI*2*sm((t-.2)/.5)}}
+  if(mode==='tanstack'){ // a list, and the row that keeps being watched when it moves
+    const y=i=>(1.5-i)*.2+.03,R=[0,1,2,3].map(i=>add(1,.1,.16,dark,0,y(i))),w=add(1,.1,.16,amber,0,0);R[3].visible=false;upd=t=>{const k=hold(t,.12,.4,.62,.9),p=3-2*k;w.position.set(-.3*Math.sin(Math.PI*k),y(p),.25*Math.sin(Math.PI*k)+.02);turn(w,t);R.slice(0,3).forEach((o,i)=>{o.position.y=y(i+(i>=1?sm(k*2-(2-i)):0));turn(o,t)})}}
+  }
+}
 if(mode==='langs'){ // every language in the public code, on its own piece, with the number of repositories it appears in
   const D=[['Python',18],['JavaScript',4],['Rust',3],['Shell',3],['HTML',3],['TypeScript',2],['CSS',2],['C',1],['Lua',1],['.eid','my own']];const cols=ph?2:5,rows=Math.ceil(D.length/cols);
   cam.fov=11;const gx=2.34,gy=1.02,need=ph?5.3:12.4;cam.position.set(0,ph?2.2:1.9,need/(2*Math.tan(5.5*Math.PI/180)*W/H));cam.lookAt(0,0,0);const R=[.07,-.05,.09,-.06,.04,-.08,.06,-.04,.08,-.06];

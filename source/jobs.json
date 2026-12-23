@@ -82,5 +82,54 @@
   880,
   400,
   48
+ ],
+ [
+  "fixhead",
+  "fixhead",
+  880,
+  76,
+  1
+ ],
+ [
+  "fix-phpspreadsheet",
+  "phpspreadsheet",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-duplicati",
+  "duplicati",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-hive",
+  "hive",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-sembast",
+  "sembast",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-synthea",
+  "synthea",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-tanstack",
+  "tanstack",
+  436,
+  132,
+  30
  ]
 ]
