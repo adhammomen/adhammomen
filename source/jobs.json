@@ -131,5 +131,33 @@
   436,
   132,
   30
+ ],
+ [
+  "card-gazeward",
+  "gazeward",
+  436,
+  270,
+  30
+ ],
+ [
+  "card-undofix",
+  "undofix",
+  436,
+  270,
+  30
+ ],
+ [
+  "fix-parquet",
+  "parquet",
+  436,
+  132,
+  30
+ ],
+ [
+  "fix-linkvet",
+  "linkvet",
+  436,
+  132,
+  30
  ]
 ]
